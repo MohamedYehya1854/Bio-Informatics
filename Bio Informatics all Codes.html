@@ -1,0 +1,1344 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>🧬 Interactive Bioinformatics Practical Exam</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/styles/atom-one-dark.min.css">
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/highlight.min.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/languages/python.min.js"></script>
+    <style>
+        /* ===== CSS VARIABLES ===== */
+        :root {
+            --primary-color: #667eea;
+            --primary-dark: #5a67d8;
+            --secondary-color: #764ba2;
+            --success-color: #4CAF50;
+            --warning-color: #ff9800;
+            --error-color: #ff4757;
+            --text-color: #333;
+            --text-light: #666;
+            --bg-color: #f5f7fa;
+            --card-bg: #ffffff;
+            --border-color: #e0e0e0;
+            --shadow: 0 10px 30px rgba(0,0,0,0.1);
+            --radius: 15px;
+            --radius-sm: 10px;
+            --transition: all 0.3s ease;
+        }
+
+        /* ===== RESET & BASE STYLES ===== */
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            line-height: 1.6;
+            color: var(--text-color);
+            background: linear-gradient(135deg, #f5f7fa 0%, #c3cfe2 100%);
+            min-height: 100vh;
+        }
+
+        /* ===== LAYOUT COMPONENTS ===== */
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+            padding: 20px;
+        }
+
+        header {
+            text-align: center;
+            padding: 30px 0;
+            background: linear-gradient(135deg, var(--primary-color) 0%, var(--secondary-color) 100%);
+            color: white;
+            border-radius: var(--radius);
+            margin-bottom: 30px;
+            box-shadow: var(--shadow);
+        }
+
+        .content {
+            display: grid;
+            grid-template-columns: 300px 1fr;
+            gap: 30px;
+            margin-bottom: 50px;
+        }
+
+        @media (max-width: 768px) {
+            .content {
+                grid-template-columns: 1fr;
+            }
+        }
+
+        /* ===== PROGRESS BAR ===== */
+        .progress-container {
+            max-width: 400px;
+            margin: 20px auto;
+        }
+
+        .progress-bar {
+            height: 6px;
+            background: rgba(255,255,255,0.2);
+            border-radius: 3px;
+            overflow: hidden;
+        }
+
+        .progress-fill {
+            height: 100%;
+            background: var(--success-color);
+            width: 0%;
+            transition: width 0.5s ease;
+        }
+
+        /* ===== CONTROLS ===== */
+        .controls {
+            display: flex;
+            justify-content: center;
+            gap: 15px;
+            margin-bottom: 30px;
+            flex-wrap: wrap;
+        }
+
+        .btn {
+            padding: 12px 25px;
+            background: var(--card-bg);
+            border: none;
+            border-radius: 25px;
+            font-size: 16px;
+            font-weight: 600;
+            color: var(--primary-color);
+            cursor: pointer;
+            transition: var(--transition);
+            box-shadow: 0 5px 15px rgba(0,0,0,0.1);
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .btn:hover {
+            transform: translateY(-3px);
+            box-shadow: 0 8px 20px rgba(0,0,0,0.15);
+        }
+
+        .btn.active {
+            background: var(--primary-color);
+            color: white;
+        }
+
+        .btn-primary {
+            background: var(--primary-color);
+            color: white;
+        }
+
+        .btn-success {
+            background: var(--success-color);
+            color: white;
+        }
+
+        .btn-warning {
+            background: var(--warning-color);
+            color: white;
+        }
+
+        .btn-error {
+            background: var(--error-color);
+            color: white;
+        }
+
+        /* ===== SEARCH BOX ===== */
+        .search-box {
+            margin: 20px auto;
+            max-width: 500px;
+        }
+
+        .search-input {
+            width: 100%;
+            padding: 15px 20px;
+            border: 2px solid var(--border-color);
+            border-radius: 25px;
+            font-size: 16px;
+            transition: var(--transition);
+        }
+
+        .search-input:focus {
+            outline: none;
+            border-color: var(--primary-color);
+            box-shadow: 0 0 0 3px rgba(102, 126, 234, 0.1);
+        }
+
+        /* ===== SIDEBAR ===== */
+        .sidebar {
+            background: var(--card-bg);
+            border-radius: var(--radius);
+            padding: 25px;
+            box-shadow: var(--shadow);
+            height: fit-content;
+            position: sticky;
+            top: 30px;
+        }
+
+        @media (max-width: 768px) {
+            .sidebar {
+                position: fixed;
+                top: 0;
+                left: -300px;
+                width: 280px;
+                height: 100vh;
+                z-index: 1000;
+                transition: left 0.3s ease;
+                overflow-y: auto;
+            }
+            
+            .sidebar.show {
+                left: 0;
+            }
+        }
+
+        .sidebar h3 {
+            color: var(--primary-color);
+            margin-bottom: 20px;
+            padding-bottom: 10px;
+            border-bottom: 2px solid var(--border-color);
+        }
+
+        .parts-list {
+            list-style: none;
+        }
+
+        .parts-list li {
+            margin-bottom: 10px;
+        }
+
+        .nav-link {
+            display: block;
+            padding: 12px 15px;
+            color: var(--text-light);
+            text-decoration: none;
+            border-radius: var(--radius-sm);
+            transition: var(--transition);
+            border-left: 4px solid transparent;
+        }
+
+        .nav-link:hover {
+            background: #f8f9fa;
+            color: var(--primary-color);
+            border-left-color: var(--primary-color);
+        }
+
+        .nav-link.active {
+            background: var(--primary-color);
+            color: white;
+        }
+
+        /* ===== BADGES ===== */
+        .badge {
+            padding: 4px 8px;
+            border-radius: 12px;
+            font-size: 12px;
+            font-weight: 600;
+            margin-left: 10px;
+        }
+
+        .badge-success {
+            background: var(--success-color);
+            color: white;
+        }
+
+        .badge-warning {
+            background: var(--warning-color);
+            color: white;
+        }
+
+        .badge-error {
+            background: var(--error-color);
+            color: white;
+        }
+
+        .badge-info {
+            background: var(--primary-color);
+            color: white;
+        }
+
+        /* ===== MAIN CONTENT ===== */
+        .main-content {
+            background: var(--card-bg);
+            border-radius: var(--radius);
+            padding: 30px;
+            box-shadow: var(--shadow);
+        }
+
+        .part-section {
+            margin-bottom: 40px;
+            scroll-margin-top: 20px;
+        }
+
+        .part-section h2 {
+            color: var(--primary-color);
+            margin-bottom: 25px;
+            padding-bottom: 10px;
+            border-bottom: 3px solid var(--border-color);
+        }
+
+        /* ===== QUESTION CARDS ===== */
+        .question-card {
+            background: #f8f9fa;
+            border-radius: var(--radius-sm);
+            padding: 25px;
+            margin-bottom: 20px;
+            border-left: 5px solid var(--primary-color);
+            transition: var(--transition);
+        }
+
+        .question-card:hover {
+            transform: translateY(-5px);
+            box-shadow: var(--shadow);
+        }
+
+        .question-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 15px;
+            flex-wrap: wrap;
+            gap: 10px;
+        }
+
+        .question-number {
+            background: var(--primary-color);
+            color: white;
+            width: 40px;
+            height: 40px;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-weight: bold;
+            font-size: 18px;
+            flex-shrink: 0;
+        }
+
+        .question-title {
+            font-size: 18px;
+            font-weight: 600;
+            color: var(--text-color);
+            flex-grow: 1;
+            margin: 0 15px;
+        }
+
+        .question-actions {
+            display: flex;
+            gap: 10px;
+            flex-wrap: wrap;
+        }
+
+        .action-btn {
+            padding: 8px 15px;
+            background: var(--card-bg);
+            border: 2px solid var(--border-color);
+            border-radius: 20px;
+            font-size: 14px;
+            font-weight: 600;
+            color: var(--text-light);
+            cursor: pointer;
+            transition: var(--transition);
+            white-space: nowrap;
+        }
+
+        .action-btn:hover {
+            border-color: var(--primary-color);
+            color: var(--primary-color);
+        }
+
+        .action-btn-success {
+            background: var(--success-color);
+            color: white;
+            border-color: var(--success-color);
+        }
+
+        .action-btn-success:hover {
+            background: #45a049;
+        }
+
+        .action-btn-warning {
+            background: var(--warning-color);
+            color: white;
+            border-color: var(--warning-color);
+        }
+
+        /* ===== CODE BLOCKS ===== */
+        .code-block {
+            background: #282c34;
+            border-radius: var(--radius-sm);
+            padding: 20px;
+            margin-top: 15px;
+            overflow-x: auto;
+        }
+
+        pre {
+            margin: 0;
+            font-family: 'Monaco', 'Menlo', 'Ubuntu Mono', monospace;
+        }
+
+        .code-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 10px;
+            color: white;
+        }
+
+        .copy-btn {
+            background: rgba(255,255,255,0.1);
+            color: white;
+            border: none;
+            padding: 5px 10px;
+            border-radius: 4px;
+            cursor: pointer;
+            font-size: 12px;
+            transition: var(--transition);
+        }
+
+        .copy-btn:hover {
+            background: rgba(255,255,255,0.2);
+        }
+
+        /* ===== OUTPUT AREAS ===== */
+        .output-area {
+            background: #f0f0f0;
+            border-radius: var(--radius-sm);
+            padding: 15px;
+            margin-top: 15px;
+            font-family: 'Monaco', 'Menlo', 'Ubuntu Mono', monospace;
+            white-space: pre-wrap;
+            display: none;
+        }
+
+        .output-area.show {
+            display: block;
+            animation: fadeIn 0.3s ease;
+        }
+
+        .output-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 10px;
+            font-weight: bold;
+            color: var(--text-color);
+        }
+
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(-10px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        /* ===== EXAM MODE ===== */
+        .exam-navigation {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-top: 30px;
+            padding-top: 20px;
+            border-top: 2px solid var(--border-color);
+            flex-wrap: wrap;
+            gap: 15px;
+        }
+
+        .exam-timer {
+            font-size: 20px;
+            font-weight: bold;
+            color: var(--primary-color);
+        }
+
+        .exam-score {
+            font-size: 18px;
+            font-weight: 600;
+            color: var(--success-color);
+        }
+
+        .exam-question {
+            display: none;
+        }
+
+        .exam-question.active {
+            display: block;
+        }
+
+        .answer-area {
+            margin-top: 20px;
+        }
+
+        .answer-textarea {
+            width: 100%;
+            height: 150px;
+            padding: 15px;
+            border: 2px solid var(--border-color);
+            border-radius: var(--radius-sm);
+            font-family: monospace;
+            resize: vertical;
+            font-size: 14px;
+            transition: var(--transition);
+        }
+
+        .answer-textarea:focus {
+            outline: none;
+            border-color: var(--primary-color);
+            box-shadow: 0 0 0 3px rgba(102, 126, 234, 0.1);
+        }
+
+        .answer-feedback {
+            margin-top: 15px;
+            padding: 15px;
+            border-radius: var(--radius-sm);
+            display: none;
+        }
+
+        .answer-feedback.show {
+            display: block;
+            animation: fadeIn 0.3s ease;
+        }
+
+        .feedback-correct {
+            background: #d4edda;
+            border: 1px solid #c3e6cb;
+            color: #155724;
+        }
+
+        .feedback-incorrect {
+            background: #f8d7da;
+            border: 1px solid #f5c6cb;
+            color: #721c24;
+        }
+
+        .correct-answer {
+            background: #fff3cd;
+            border: 1px solid #ffeaa7;
+            color: #856404;
+            padding: 15px;
+            border-radius: var(--radius-sm);
+            margin-top: 10px;
+            display: none;
+        }
+
+        .correct-answer.show {
+            display: block;
+        }
+
+        /* ===== MODALS ===== */
+        .modal {
+            display: none;
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(0,0,0,0.5);
+            z-index: 2000;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .modal.show {
+            display: flex;
+        }
+
+        .modal-content {
+            background: var(--card-bg);
+            border-radius: var(--radius);
+            padding: 40px;
+            max-width: 500px;
+            width: 90%;
+            text-align: center;
+            box-shadow: 0 20px 40px rgba(0,0,0,0.2);
+        }
+
+        .modal h2 {
+            color: var(--primary-color);
+            margin-bottom: 20px;
+        }
+
+        .modal p {
+            margin-bottom: 30px;
+            color: var(--text-light);
+        }
+
+        /* ===== MOBILE MENU BUTTON ===== */
+        .mobile-menu-btn {
+            display: none;
+            position: fixed;
+            bottom: 30px;
+            right: 30px;
+            width: 60px;
+            height: 60px;
+            background: var(--primary-color);
+            color: white;
+            border-radius: 50%;
+            border: none;
+            font-size: 24px;
+            cursor: pointer;
+            box-shadow: 0 5px 15px rgba(102, 126, 234, 0.4);
+            z-index: 100;
+        }
+
+        @media (max-width: 768px) {
+            .mobile-menu-btn {
+                display: flex;
+                align-items: center;
+                justify-content: center;
+            }
+        }
+
+        /* ===== UTILITY CLASSES ===== */
+        .hidden {
+            display: none !important;
+        }
+
+        .text-center {
+            text-align: center;
+        }
+
+        .mt-20 {
+            margin-top: 20px;
+        }
+
+        .mb-20 {
+            margin-bottom: 20px;
+        }
+
+        .flex {
+            display: flex;
+        }
+
+        .flex-col {
+            flex-direction: column;
+        }
+
+        .items-center {
+            align-items: center;
+        }
+
+        .justify-between {
+            justify-content: space-between;
+        }
+
+        .gap-10 {
+            gap: 10px;
+        }
+
+        .gap-15 {
+            gap: 15px;
+        }
+
+        .w-100 {
+            width: 100%;
+        }
+    </style>
+</head>
+<body>
+    <!-- ===== APP CONTAINER ===== -->
+    <div class="container">
+        <!-- ===== HEADER ===== -->
+        <header>
+            <h1>🧬 Interactive Bioinformatics Practical Exam</h1>
+            <p>✅ Complete Revision (40/40 Questions) - Interactive Study Guide</p>
+            <div class="progress-container">
+                <div class="progress-bar">
+                    <div class="progress-fill" id="progressFill"></div>
+                </div>
+            </div>
+        </header>
+
+        <!-- ===== CONTROL PANEL ===== -->
+        <div class="controls">
+            <button class="btn active" data-filter="all">📚 All Questions</button>
+            <button class="btn" data-filter="basic">🧬 Basic Operations</button>
+            <button class="btn" data-filter="central">🔄 Central Dogma</button>
+            <button class="btn" data-filter="alignment">⚡ Alignment</button>
+            <button class="btn" data-filter="trees">🌳 Phylogenetic Trees</button>
+            <button class="btn" data-filter="motif">🔍 Motif Analysis</button>
+            <button class="btn btn-error" id="examModeToggle">📝 Exam Mode</button>
+        </div>
+
+        <!-- ===== SEARCH ===== -->
+        <div class="search-box">
+            <input type="text" id="searchInput" class="search-input" placeholder="🔍 Search for questions or code...">
+        </div>
+
+        <!-- ===== MAIN LAYOUT ===== -->
+        <div class="content">
+            <!-- ===== SIDEBAR NAVIGATION ===== -->
+            <nav class="sidebar" id="sidebar">
+                <h3>📋 Exam Sections</h3>
+                <ul class="parts-list" id="partsList">
+                    <!-- Dynamically populated -->
+                </ul>
+            </nav>
+
+            <!-- ===== MAIN CONTENT AREA ===== -->
+            <main class="main-content" id="mainContent">
+                <!-- Content loaded dynamically -->
+            </main>
+        </div>
+
+        <!-- ===== EXAM NAVIGATION (Hidden by default) ===== -->
+        <div class="exam-navigation hidden" id="examNavigation">
+            <button class="btn" id="prevQuestion">⬅ Previous</button>
+            <div class="exam-timer">⏱️ Time: <span id="timer">60:00</span></div>
+            <div class="exam-score">Score: <span id="score">0/40</span></div>
+            <button class="btn" id="nextQuestion">Next ➡</button>
+        </div>
+    </div>
+
+    <!-- ===== MOBILE MENU BUTTON ===== -->
+    <button class="mobile-menu-btn" id="mobileMenuBtn">☰</button>
+
+    <!-- ===== EXAM START MODAL ===== -->
+    <div class="modal" id="examStartModal">
+        <div class="modal-content">
+            <h2>🚀 Start Exam Mode</h2>
+            <p>You'll have 60 minutes to complete all 40 questions. Each question must be answered before moving to the next one.</p>
+            <p>Your score will be calculated based on correct answers.</p>
+            <div class="flex justify-between mt-20">
+                <button class="btn" id="cancelExamBtn">Cancel</button>
+                <button class="btn btn-success" id="startExamBtn">Start Exam</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- ===== EXAM END MODAL ===== -->
+    <div class="modal" id="examEndModal">
+        <div class="modal-content">
+            <h2>🎯 Exam Completed!</h2>
+            <p id="finalScoreText">Your score: 0/40</p>
+            <p id="examTimeText">Time taken: 0:00</p>
+            <div class="flex justify-between mt-20">
+                <button class="btn" id="exitExamBtn">Exit Exam</button>
+                <button class="btn btn-primary" id="reviewExamBtn">Review Answers</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- ===== SCRIPTS ===== -->
+    <script>
+        // ===== DATA MODULE =====
+        const DataModule = {
+            questions: [
+                // Part 1: Basic Sequence Operations (10 questions)
+                { id: 1, part: "basic", title: "Checking Biopython Installation Version", code: `import Bio\nprint(Bio.__version__)`, output: "1.85" },
+                { id: 2, part: "basic", title: "Creating and Manipulating DNA Sequence Object", code: `from Bio.Seq import Seq\n\nmy_seq = Seq("AGTACACTGGT")\nprint(my_seq)\nprint(my_seq.complement())\nprint(my_seq.reverse_complement())`, output: "AGTACACTGGT\nTCATGTGACCA\nACCAGTGTACT" },
+                { id: 3, part: "basic", title: "Fetching Sequence Data from NCBI Database", code: `from Bio import Entrez\n\nEntrez.email = "your.email@example.com"\nhandle = Entrez.efetch(db="nucleotide", id="NM_000546", rettype="fasta")\nseq = handle.read()\nprint(seq[:100] + "...")`, output: ">NM_000546.6 Homo sapiens tumor protein p53 (TP53)..." },
+                { id: 4, part: "basic", title: "Iterating Through Sequence Elements", code: `from Bio.Seq import Seq\n\nmy_seq = Seq("GATCG")\nfor index, letter in enumerate(my_seq):\n    print(f"Index {index}: {letter}")\n\nprint(my_seq[0])\nprint(my_seq[-1])`, output: "Index 0: G\nIndex 1: A\nIndex 2: T\nIndex 3: C\nIndex 4: G\nG\nG" },
+                { id: 5, part: "basic", title: "Slicing DNA Sequences", code: `from Bio.Seq import Seq\n\nmy_seq = Seq("GATCGATGGGCCTATATAGGATCGAAAATCGC")\nprint(my_seq[4:12])\nprint(my_seq[0::3])\nprint(my_seq[1::3])\nprint(my_seq[2::3])\nprint(my_seq[::-1])`, output: "GATGGGCC\nGCTGTAGTAAG\nAGGCATGCATC\nTAGCTAAGAC\nCGCTAAAAGCTAGGATATATCCGGGTAGCTAG" },
+                { id: 6, part: "basic", title: "Concatenating Multiple Sequences", code: `from Bio.Seq import Seq\n\nfirst_seq = Seq("ACCGTACGA")\nsecond_seq = Seq("ACGT")\nprint(first_seq + second_seq)\n\nseq_list = [Seq("ATCG"), Seq("GCTA"), Seq("CGAT")]\nprint(sum(seq_list, Seq("")))`, output: "ACCGTACGAACGT\nATCGGCGTACGAT" },
+                { id: 7, part: "basic", title: "Converting Sequence Case", code: `from Bio.Seq import Seq\n\ndna_seq = Seq("acgtACGT")\nprint(dna_seq.upper())\nprint(dna_seq.lower())`, output: "ACGTACGT\nacgtacgt" },
+                { id: 8, part: "basic", title: "Comparing Sequence Objects", code: `from Bio.Seq import Seq\n\nseq1 = Seq("ACGT")\nprint("ACGT" == seq1)\nprint(seq1 == "ACGT")\nprint(seq1 == "ACGU")\nprint(seq1 == "acGT")\nprint(seq1 == "TCGT")`, output: "True\nTrue\nFalse\nFalse\nFalse" },
+                { id: 9, part: "basic", title: "Calculating GC Content", code: `from Bio.Seq import Seq\nfrom Bio.SeqUtils import gc_fraction\n\ndna_seq = Seq("ATGGCTAGCGTAA")\nprint(gc_fraction(dna_seq))`, output: "0.46153846153846156" },
+                { id: 10, part: "basic", title: "Multi-Omics Data Integration", code: `import pandas as pd\nfrom Bio.Seq import Seq\n\ndna_seq = Seq("ATGGCTAGCGTAA")\nprotein_data = pd.DataFrame({\n    "Gene": ["ATGGCTAGCGTAA"],\n    "Expression Level": [0.85],\n    "Protein": ["Hypothetical Protein"]\n})\nprint(protein_data)`, output: "              Gene  Expression Level               Protein\n0  ATGGCTAGCGTAA               0.85  Hypothetical Protein" },
+                
+                // Part 2: Central Dogma & File Operations (5 questions)
+                { id: 11, part: "central", title: "DNA → RNA → Protein", code: `from Bio.Seq import Seq\n\ndna = Seq("ATGGCCATTGTAATGGGC")\nrna = dna.transcribe()\nprotein = rna.translate()\n\nprint(dna)\nprint(rna)\nprint(protein)`, output: "ATGGCCATTGTAATGGGC\nAUGGCCAUUGUAAUGGGC\nMAIVMG" },
+                { id: 12, part: "central", title: "Writing FASTA File", code: `from Bio import SeqIO\nfrom Bio.SeqRecord import SeqRecord\nfrom Bio.Seq import Seq\n\nrecord = SeqRecord(Seq("ACGTC"), id="Seq1", description="First sequence")\nSeqIO.write(record, "output.fasta", "fasta")`, output: "File 'output.fasta' created successfully" },
+                { id: 13, part: "central", title: "Reading FASTA File", code: `from Bio import SeqIO\n\nfor record in SeqIO.parse("output.fasta", "fasta"):\n    print(record.seq)\n    print(record.id)\n    print(record.description)\n    print(len(record))`, output: "ACGTC\nSeq1\nFirst sequence\n5" },
+                { id: 14, part: "central", title: "Creating GenBank File", code: `from Bio.Seq import Seq\nfrom Bio.SeqRecord import SeqRecord\nfrom Bio import SeqIO\n\nrecord = SeqRecord(Seq("ATGGCCATTG"), id="seq1", description="Sample sequence")\nrecord.annotations["molecule_type"] = "DNA"\nSeqIO.write(record, "output.gb", "genbank")`, output: "GenBank file 'output.gb' created successfully" },
+                { id: 15, part: "central", title: "Converting GenBank to FASTA", code: `from Bio import SeqIO\nSeqIO.convert("output.gb", "genbank", "output_converted.fasta", "fasta")`, output: "Conversion completed: output_converted.fasta created" },
+                
+                // Part 3: Sequence Alignment (4 questions)
+                { id: 16, part: "alignment", title: "Global Alignment", code: `from Bio import Align\n\naligner = Align.PairwiseAligner()\naligner.mode = "global"\naligner.match = 2\naligner.mismatch = -1\naligner.gap_score = -1\n\nfor a in aligner.align("ACGCTG", "CATGT"):\n    print(a)\n    print(a.score)`, output: "ACGCTG-\n|.|.||\n-CA-TGT\n\nScore: 2.0" },
+                { id: 17, part: "alignment", title: "Local Alignment", code: `aligner.mode = "local"\nfor a in aligner.align("ACGCIG", "CATGI"):\n    print(a)\n    print(a.score)`, output: "ACGC-TG\n|.||\nCATGT\n\nScore: 5.0" },
+                { id: 18, part: "alignment", title: "Writing Multiple Sequence Alignment (PHYLIP)", code: `from Bio.Align import MultipleSeqAlignment\nfrom Bio.SeqRecord import SeqRecord\nfrom Bio.Seq import Seq\nfrom Bio import AlignIO\n\nalign1 = MultipleSeqAlignment([\n    SeqRecord(Seq("ACTGCTAGCTAG"), id="Alpha"),\n    SeqRecord(Seq("ACT-CTAGCTAG"), id="Beta"),\n    SeqRecord(Seq("ACTGCTAGDTAG"), id="Gamma"),\n])\n\nAlignIO.write([align1], "example.phy", "phylip")`, output: "PHYLIP file 'example.phy' created successfully" },
+                { id: 19, part: "alignment", title: "Reading Multiple Alignment", code: `from Bio import AlignIO\n\nfor aln in AlignIO.parse("example.phy", "phylip"):\n    print(aln)`, output: "Alignment with 3 rows and 12 columns\nACTGCTAGCTAG Alpha\nACT-CTAGCTAG Beta\nACTGCTAGDTAG Gamma" },
+                
+                // Part 4: Phylogenetic Trees (4 questions)
+                { id: 20, part: "trees", title: "Reading Tree from Newick", code: `from Bio import Phylo\n\ntree = Phylo.read("simple.dnd.txt", "newick")\nprint(tree)`, output: "Tree(rooted=False, weight=1.0)\n    Clade()\n        Clade(name='A')\n        Clade(name='B')" },
+                { id: 21, part: "trees", title: "Drawing Tree ASCII", code: `Phylo.draw_ascii(tree)`, output: "          __________________ A\n_________|\n         |          __________________ B\n         |_________|\n                   |__________________ C" },
+                { id: 22, part: "trees", title: "Colored Tree", code: `tree.rooted = True\ntree.clade[0,1,0].color = "blue"\nPhylo.draw(tree)`, output: "Tree visualization opened in matplotlib window" },
+                { id: 23, part: "trees", title: "Tree from String", code: `from io import StringIO\nhandle = StringIO("(((A,B,C),(D,E)),(F,G));")\ntree = Phylo.read(handle, "newick")\nPhylo.draw_ascii(tree)`, output: "Tree parsed from string successfully" },
+                
+                // Part 5: Motif Analysis (17 questions)
+                { id: 24, part: "motif", title: "Creating Motif", code: `from Bio import motifs\nfrom Bio.Seq import Seq\n\ninstances = [\n    Seq("AAGTCG"),\n    Seq("AAGTCG"),\n    Seq("ATCTCA"),\n    Seq("CGGAGT"),\n    Seq("TACATG")\n]\n\nMotifs = motifs.create(instances)\nprint(Motifs)`, output: "5 instances with 6 positions\nAAGTCG\nAAGTCG\nATCTCA\nCGGAGT\nTACATG" },
+                { id: 25, part: "motif", title: "PCM / PWM / PSSM", code: `print("Counts Matrix:")\nprint(Motifs.counts)\n\nprint("\\nPWM:")\nprint(Motifs.pwm)\n\nprint("\\nPSSM:")\nprint(Motifs.pssm)`, output: "Counts Matrix:\n        0      1      2      3      4      5\nA:    2.00   2.00   0.00   1.00   0.00   1.00\nC:    1.00   0.00   2.00   0.00   3.00   0.00\nG:    0.00   1.00   3.00   0.00   1.00   3.00\nT:    2.00   2.00   0.00   4.00   1.00   1.00" },
+                { id: 26, part: "motif", title: "Creating Motif (Set 2)", code: `instances = [\n    Seq("TACAA"), Seq("TACGC"), Seq("TACAC"),\n    Seq("TACCC"), Seq("AACCC"), Seq("AATGC"), Seq("AATGC")\n]\nm = motifs.create(instances)\nprint(m)`, output: "7 instances with 5 positions\nTACAA\nTACGC\nTACAC\nTACCC\nAACCC\nAATGC\nAATGC" },
+                { id: 27, part: "motif", title: "PWM with Fixed Pseudocount", code: `pwm = m.counts.normalize(pseudocounts=0.5)\nprint(pwm)`, output: "Position weight matrix:\n        0      1      2      3      4\nA:    0.39   0.83   0.06   0.28   0.17\nC:    0.06   0.06   0.61   0.28   0.72\nG:    0.06   0.06   0.06   0.39   0.06\nT:    0.50   0.06   0.28   0.06   0.06" },
+                { id: 28, part: "motif", title: "PWM with Custom Pseudocounts", code: `pwm = m.counts.normalize(pseudocounts={"A":0.6,"C":0.4,"G":0.4,"T":0.6})\nprint(pwm)`, output: "Position weight matrix:\n        0      1      2      3      4\nA:    0.40   0.84   0.07   0.29   0.18\nC:    0.04   0.04   0.60   0.27   0.71\nG:    0.04   0.04   0.04   0.38   0.04\nT:    0.51   0.07   0.29   0.07   0.07" },
+                { id: 29, part: "motif", title: "Consensus & Anti-consensus", code: `print(pwm.consensus)\nprint(pwm.anticonsensus)`, output: "TACGC\nCCGTG" },
+                { id: 30, part: "motif", title: "Reverse Complement PWM", code: `print(pwm.reverse_complement())`, output: "Reverse complement position weight matrix" },
+                { id: 31, part: "motif", title: "PSSM", code: `pssm = pwm.log_odds()\nprint(pssm)`, output: "Position-specific scoring matrix" },
+                { id: 32, part: "motif", title: "PSSM with Background", code: `background = {"A":0.3,"C":0.2,"G":0.2,"T":0.3}\npssm = pwm.log_odds(background)\nprint(pssm)`, output: "PSSM with custom background" },
+                { id: 33, part: "motif", title: "Max / Min Scores", code: `print(pssm.max)\nprint(pssm.min)`, output: "6.59\n-10.85" },
+                { id: 34, part: "motif", title: "Mean & Std", code: `print(pssm.mean(background))\nprint(pssm.std(background))`, output: "3.21\n2.59" },
+                { id: 35, part: "motif", title: "Exact Motif Search", code: `test_seq = Seq("TACACTGCATTACAACCCAAGCATTA")\nfor pos, seq in m.instances.search(test_seq):\n    print(pos, seq)`, output: "0 TACAC\n19 TACAA\n13 AACCC" },
+                { id: 36, part: "motif", title: "Reverse Strand Search", code: `r = m.reverse_complement()\nfor pos, seq in r.instances.search(test_seq):\n    print(pos, seq)`, output: "15 AACCC\n6 GCATT\n20 GCATT" },
+                { id: 37, part: "motif", title: "Threshold Search", code: `for pos, score in pssm.search(test_seq, threshold=3.0):\n    print(pos, score)`, output: "0 5.622\n-20 4.601\n10 3.037\n13 5.738\n-6 4.601" },
+                { id: 38, part: "motif", title: "Calculate All Scores", code: `print(pssm.calculate(test_seq))`, output: "[ 5.622 -5.680 -3.432  0.938 -6.850 ... ]" },
+                { id: 39, part: "motif", title: "Reverse Strand Scores", code: `print(pssm.reverse_complement().calculate(test_seq))`, output: "[-9.435 -3.062 -7.187 -7.762 -2.041 ... ]" },
+                { id: 40, part: "motif", title: "Final Consensus Search", code: `test_seq = Seq("AAGTCGAATCTCATACATGAAGTCGGCCGAGTTACATG")\nfor pos, seq in Motifs.instances.search(test_seq):\n    print(pos, seq)`, output: "0 AAGTCG\n7 ATCTCA\n13 TACATG\n19 AAGTCG\n26 CGGAGT\n32 TACATG" }
+            ],
+
+            getQuestionsByPart(part) {
+                if (part === 'all') return this.questions;
+                return this.questions.filter(q => q.part === part);
+            },
+
+            getQuestionById(id) {
+                return this.questions.find(q => q.id === id);
+            },
+
+            getPartInfo() {
+                return [
+                    { id: 'basic', title: 'Part 1: Basic Sequence Operations', count: 10 },
+                    { id: 'central', title: 'Part 2: Central Dogma & File Ops', count: 5 },
+                    { id: 'alignment', title: 'Part 3: Sequence Alignment', count: 4 },
+                    { id: 'trees', title: 'Part 4: Phylogenetic Trees', count: 4 },
+                    { id: 'motif', title: 'Part 5: Motif Analysis', count: 17 }
+                ];
+            }
+        };
+
+        // ===== STATE MANAGEMENT MODULE =====
+        const StateModule = {
+            examMode: false,
+            currentFilter: 'all',
+            examAnswers: Array(40).fill(''),
+            examScore: 0,
+            examTime: 60 * 60, // 60 minutes in seconds
+            currentExamQuestion: 0,
+            completedQuestions: new Set(),
+            timerInterval: null,
+
+            resetExam() {
+                this.examAnswers = Array(40).fill('');
+                this.examScore = 0;
+                this.examTime = 60 * 60;
+                this.currentExamQuestion = 0;
+                this.completedQuestions.clear();
+                if (this.timerInterval) {
+                    clearInterval(this.timerInterval);
+                    this.timerInterval = null;
+                }
+            },
+
+            toggleExamMode() {
+                this.examMode = !this.examMode;
+            },
+
+            setFilter(filter) {
+                this.currentFilter = filter;
+            },
+
+            saveAnswer(questionId, answer) {
+                this.examAnswers[questionId - 1] = answer;
+            },
+
+            markQuestionCorrect(questionId) {
+                if (!this.completedQuestions.has(questionId)) {
+                    this.completedQuestions.add(questionId);
+                    this.examScore++;
+                }
+            }
+        };
+
+        // ===== UI RENDERER MODULE =====
+        const UIRenderer = {
+            elements: {
+                mainContent: document.getElementById('mainContent'),
+                progressFill: document.getElementById('progressFill'),
+                searchInput: document.getElementById('searchInput'),
+                examModeToggle: document.getElementById('examModeToggle'),
+                examStartModal: document.getElementById('examStartModal'),
+                examEndModal: document.getElementById('examEndModal'),
+                examNavigation: document.getElementById('examNavigation'),
+                mobileMenuBtn: document.getElementById('mobileMenuBtn'),
+                sidebar: document.getElementById('sidebar'),
+                partsList: document.getElementById('partsList'),
+                timer: document.getElementById('timer'),
+                score: document.getElementById('score')
+            },
+
+            init() {
+                this.renderSidebar();
+                this.renderContent();
+                hljs.highlightAll();
+                this.updateProgress();
+            },
+
+            renderSidebar() {
+                const parts = DataModule.getPartInfo();
+                this.elements.partsList.innerHTML = parts.map(part => `
+                    <li>
+                        <a href="#part${part.id === 'basic' ? '1' : 
+                                           part.id === 'central' ? '2' : 
+                                           part.id === 'alignment' ? '3' : 
+                                           part.id === 'trees' ? '4' : '5'}" 
+                           class="nav-link" data-part="${part.id}">
+                           ${part.title}
+                           <span class="badge badge-info">${part.count}</span>
+                        </a>
+                    </li>
+                `).join('');
+            },
+
+            renderContent() {
+                this.elements.mainContent.innerHTML = '';
+                
+                if (StateModule.examMode) {
+                    this.renderExamMode();
+                } else {
+                    this.renderStudyMode();
+                }
+                
+                hljs.highlightAll();
+                this.updateProgress();
+            },
+
+            renderStudyMode() {
+                const filteredQuestions = DataModule.getQuestionsByPart(StateModule.currentFilter);
+                const parts = DataModule.getPartInfo();
+                
+                parts.forEach(part => {
+                    const partQuestions = filteredQuestions.filter(q => q.part === part.id);
+                    if (partQuestions.length === 0) return;
+
+                    const partSection = document.createElement('div');
+                    partSection.className = 'part-section';
+                    partSection.id = `part${part.id === 'basic' ? '1' : 
+                                       part.id === 'central' ? '2' : 
+                                       part.id === 'alignment' ? '3' : 
+                                       part.id === 'trees' ? '4' : '5'}`;
+
+                    partSection.innerHTML = `
+                        <h2>${part.title} <span class="badge badge-info">${partQuestions.length} questions</span></h2>
+                        <div class="questions-container">
+                            ${partQuestions.map(q => this.renderQuestionCard(q)).join('')}
+                        </div>
+                    `;
+
+                    this.elements.mainContent.appendChild(partSection);
+                });
+
+                this.attachStudyModeEvents();
+            },
+
+            renderQuestionCard(question) {
+                const isCompleted = StateModule.completedQuestions.has(question.id);
+                
+                return `
+                    <div class="question-card" data-question-id="${question.id}" data-part="${question.part}">
+                        <div class="question-header">
+                            <div class="question-number">${question.id}</div>
+                            <div class="question-title">${question.title}</div>
+                            <div class="question-actions">
+                                ${isCompleted ? '<span class="badge badge-success">✓ Completed</span>' : ''}
+                                <button class="action-btn toggle-code">👁️ Show Code</button>
+                                <button class="action-btn action-btn-success run-btn">▶ Run</button>
+                            </div>
+                        </div>
+                        <div class="code-block hidden">
+                            <div class="code-header">
+                                <span>Python Code:</span>
+                                <button class="copy-btn" data-code="${question.id}">📋 Copy</button>
+                            </div>
+                            <pre><code class="language-python">${question.code}</code></pre>
+                        </div>
+                        <div class="output-area" id="output-${question.id}"></div>
+                    </div>
+                `;
+            },
+
+            renderExamMode() {
+                this.elements.examNavigation.classList.remove('hidden');
+                const question = DataModule.getQuestionById(StateModule.currentExamQuestion + 1);
+                const userAnswer = StateModule.examAnswers[StateModule.currentExamQuestion] || '';
+                
+                this.elements.mainContent.innerHTML = `
+                    <div class="exam-question active">
+                        <div class="question-card">
+                            <div class="question-header">
+                                <div class="question-number">${StateModule.currentExamQuestion + 1}/40</div>
+                                <div class="question-title">${question.title}</div>
+                                <div class="question-actions">
+                                    ${StateModule.completedQuestions.has(question.id) ? 
+                                        '<span class="badge badge-success">✓ Completed</span>' : ''}
+                                </div>
+                            </div>
+                            <div class="code-block">
+                                <div class="code-header">
+                                    <span>Question Code:</span>
+                                    <button class="copy-btn" data-code="${question.id}">📋 Copy</button>
+                                </div>
+                                <pre><code class="language-python">${question.code}</code></pre>
+                            </div>
+                            <div class="answer-area">
+                                <textarea 
+                                    id="examAnswer" 
+                                    class="answer-textarea"
+                                    placeholder="Write your answer here... (What will this code output?)"
+                                >${userAnswer}</textarea>
+                            </div>
+                            <div id="answerFeedback" class="answer-feedback hidden"></div>
+                            <div id="correctAnswer" class="correct-answer hidden"></div>
+                            <div class="flex gap-15 mt-20">
+                                <button class="action-btn action-btn-success" id="checkAnswerBtn">✓ Check Answer</button>
+                                <button class="action-btn action-btn-warning" id="showAnswerBtn">👁️ Show Correct Answer</button>
+                            </div>
+                        </div>
+                    </div>
+                `;
+
+                this.attachExamModeEvents();
+            },
+
+            attachStudyModeEvents() {
+                // Toggle code visibility
+                document.querySelectorAll('.toggle-code').forEach(btn => {
+                    btn.addEventListener('click', (e) => {
+                        const card = e.target.closest('.question-card');
+                        const codeBlock = card.querySelector('.code-block');
+                        const isVisible = !codeBlock.classList.contains('hidden');
+                        codeBlock.classList.toggle('hidden');
+                        e.target.textContent = isVisible ? '👁️ Show Code' : '👁️ Hide Code';
+                    });
+                });
+
+                // Run code buttons
+                document.querySelectorAll('.run-btn').forEach(btn => {
+                    btn.addEventListener('click', (e) => {
+                        const card = e.target.closest('.question-card');
+                        const questionId = parseInt(card.dataset.questionId);
+                        AppController.runCode(questionId);
+                    });
+                });
+
+                // Copy code buttons
+                document.querySelectorAll('.copy-btn').forEach(btn => {
+                    btn.addEventListener('click', (e) => {
+                        const questionId = e.target.dataset.code;
+                        const question = DataModule.getQuestionById(parseInt(questionId));
+                        navigator.clipboard.writeText(question.code);
+                        e.target.textContent = '✓ Copied!';
+                        setTimeout(() => {
+                            e.target.textContent = '📋 Copy';
+                        }, 2000);
+                    });
+                });
+            },
+
+            attachExamModeEvents() {
+                const checkBtn = document.getElementById('checkAnswerBtn');
+                const showAnswerBtn = document.getElementById('showAnswerBtn');
+                const answerTextarea = document.getElementById('examAnswer');
+
+                if (checkBtn) {
+                    checkBtn.addEventListener('click', () => {
+                        AppController.checkExamAnswer();
+                    });
+                }
+
+                if (showAnswerBtn) {
+                    showAnswerBtn.addEventListener('click', () => {
+                        AppController.showCorrectAnswer();
+                    });
+                }
+
+                if (answerTextarea) {
+                    answerTextarea.addEventListener('input', (e) => {
+                        const questionId = StateModule.currentExamQuestion + 1;
+                        StateModule.saveAnswer(questionId, e.target.value);
+                    });
+                }
+
+                // Copy code in exam mode
+                document.querySelector('.copy-btn').addEventListener('click', (e) => {
+                    const questionId = e.target.dataset.code;
+                    const question = DataModule.getQuestionById(parseInt(questionId));
+                    navigator.clipboard.writeText(question.code);
+                    e.target.textContent = '✓ Copied!';
+                    setTimeout(() => {
+                        e.target.textContent = '📋 Copy';
+                    }, 2000);
+                });
+            },
+
+            showAnswerFeedback(isCorrect, userAnswer, correctAnswer) {
+                const feedbackDiv = document.getElementById('answerFeedback');
+                feedbackDiv.innerHTML = '';
+                
+                if (isCorrect) {
+                    feedbackDiv.className = 'answer-feedback feedback-correct show';
+                    feedbackDiv.innerHTML = `
+                        <div class="output-header">
+                            <span>✅ Correct Answer!</span>
+                        </div>
+                        <div>Your answer matches the expected output.</div>
+                    `;
+                } else {
+                    feedbackDiv.className = 'answer-feedback feedback-incorrect show';
+                    feedbackDiv.innerHTML = `
+                        <div class="output-header">
+                            <span>❌ Incorrect Answer</span>
+                        </div>
+                        <div>Your answer doesn't match the expected output.</div>
+                    `;
+                }
+            },
+
+            showCorrectAnswer(correctAnswer) {
+                const correctAnswerDiv = document.getElementById('correctAnswer');
+                correctAnswerDiv.innerHTML = `
+                    <div class="output-header">
+                        <span>📝 Correct Answer:</span>
+                    </div>
+                    <pre>${correctAnswer}</pre>
+                `;
+                correctAnswerDiv.classList.add('show');
+            },
+
+            updateProgress() {
+                const total = DataModule.questions.length;
+                const completed = StateModule.completedQuestions.size;
+                const percentage = (completed / total) * 100;
+                this.elements.progressFill.style.width = `${percentage}%`;
+            },
+
+            updateTimerDisplay() {
+                const minutes = Math.floor(StateModule.examTime / 60);
+                const seconds = StateModule.examTime % 60;
+                this.elements.timer.textContent = `${minutes.toString().padStart(2, '0')}:${seconds.toString().padStart(2, '0')}`;
+            },
+
+            updateScoreDisplay() {
+                this.elements.score.textContent = `${StateModule.examScore}/40`;
+            },
+
+            showModal(modalId) {
+                document.getElementById(modalId).classList.add('show');
+            },
+
+            hideModal(modalId) {
+                document.getElementById(modalId).classList.remove('show');
+            },
+
+            toggleMobileMenu() {
+                this.elements.sidebar.classList.toggle('show');
+            }
+        };
+
+        // ===== APP CONTROLLER MODULE =====
+        const AppController = {
+            init() {
+                UIRenderer.init();
+                this.setupEventListeners();
+            },
+
+            setupEventListeners() {
+                // Filter buttons
+                document.querySelectorAll('.btn[data-filter]').forEach(btn => {
+                    btn.addEventListener('click', (e) => {
+                        document.querySelectorAll('.btn[data-filter]').forEach(b => {
+                            b.classList.remove('active');
+                        });
+                        e.target.classList.add('active');
+                        StateModule.setFilter(e.target.dataset.filter);
+                        UIRenderer.renderContent();
+                    });
+                });
+
+                // Exam mode toggle
+                UIRenderer.elements.examModeToggle.addEventListener('click', () => {
+                    if (!StateModule.examMode) {
+                        UIRenderer.showModal('examStartModal');
+                    } else {
+                        StateModule.toggleExamMode();
+                        UIRenderer.elements.examModeToggle.classList.remove('active');
+                        UIRenderer.elements.examNavigation.classList.add('hidden');
+                        UIRenderer.renderContent();
+                    }
+                });
+
+                // Modal buttons
+                document.getElementById('startExamBtn').addEventListener('click', () => {
+                    StateModule.resetExam();
+                    StateModule.toggleExamMode();
+                    UIRenderer.elements.examModeToggle.classList.add('active');
+                    UIRenderer.hideModal('examStartModal');
+                    UIRenderer.renderContent();
+                    this.startExamTimer();
+                    UIRenderer.updateScoreDisplay();
+                });
+
+                document.getElementById('cancelExamBtn').addEventListener('click', () => {
+                    UIRenderer.hideModal('examStartModal');
+                });
+
+                document.getElementById('reviewExamBtn').addEventListener('click', () => {
+                    UIRenderer.hideModal('examEndModal');
+                    StateModule.toggleExamMode();
+                    UIRenderer.elements.examModeToggle.classList.remove('active');
+                    UIRenderer.elements.examNavigation.classList.add('hidden');
+                    StateModule.currentFilter = 'all';
+                    UIRenderer.renderContent();
+                });
+
+                document.getElementById('exitExamBtn').addEventListener('click', () => {
+                    UIRenderer.hideModal('examEndModal');
+                    StateModule.toggleExamMode();
+                    UIRenderer.elements.examModeToggle.classList.remove('active');
+                    UIRenderer.elements.examNavigation.classList.add('hidden');
+                    UIRenderer.renderContent();
+                });
+
+                // Exam navigation
+                document.getElementById('prevQuestion').addEventListener('click', () => {
+                    if (StateModule.currentExamQuestion > 0) {
+                        StateModule.currentExamQuestion--;
+                        UIRenderer.renderContent();
+                    }
+                });
+
+                document.getElementById('nextQuestion').addEventListener('click', () => {
+                    if (StateModule.currentExamQuestion < DataModule.questions.length - 1) {
+                        StateModule.currentExamQuestion++;
+                        UIRenderer.renderContent();
+                    } else {
+                        this.endExam();
+                    }
+                });
+
+                // Search functionality
+                UIRenderer.elements.searchInput.addEventListener('input', (e) => {
+                    const searchTerm = e.target.value.toLowerCase();
+                    document.querySelectorAll('.question-card').forEach(card => {
+                        const title = card.querySelector('.question-title').textContent.toLowerCase();
+                        const code = card.querySelector('pre code')?.textContent.toLowerCase() || '';
+                        const isVisible = title.includes(searchTerm) || code.includes(searchTerm);
+                        card.style.display = isVisible ? 'block' : 'none';
+                    });
+                });
+
+                // Mobile menu
+                UIRenderer.elements.mobileMenuBtn.addEventListener('click', () => {
+                    UIRenderer.toggleMobileMenu();
+                });
+
+                // Close sidebar when clicking outside on mobile
+                document.addEventListener('click', (e) => {
+                    if (window.innerWidth <= 768 && 
+                        !UIRenderer.elements.sidebar.contains(e.target) && 
+                        !UIRenderer.elements.mobileMenuBtn.contains(e.target)) {
+                        UIRenderer.elements.sidebar.classList.remove('show');
+                    }
+                });
+
+                // Smooth scroll for sidebar links
+                document.addEventListener('click', (e) => {
+                    if (e.target.classList.contains('nav-link')) {
+                        e.preventDefault();
+                        const targetId = e.target.getAttribute('href');
+                        const targetElement = document.querySelector(targetId);
+                        
+                        if (targetElement) {
+                            // Update active link
+                            document.querySelectorAll('.nav-link').forEach(a => {
+                                a.classList.remove('active');
+                            });
+                            e.target.classList.add('active');
+                            
+                            // Scroll to section
+                            targetElement.scrollIntoView({ behavior: 'smooth' });
+                            
+                            // Close sidebar on mobile
+                            if (window.innerWidth <= 768) {
+                                UIRenderer.elements.sidebar.classList.remove('show');
+                            }
+                        }
+                    }
+                });
+            },
+
+            runCode(questionId) {
+                const question = DataModule.getQuestionById(questionId);
+                const outputDiv = document.getElementById(`output-${questionId}`);
+                
+                if (outputDiv) {
+                    outputDiv.innerHTML = '<div class="output-header">Running code...</div><pre> >>> Running code...\n</pre>';
+                    outputDiv.classList.add('show');
+                    
+                    // Simulate execution delay
+                    setTimeout(() => {
+                        outputDiv.innerHTML = `
+                            <div class="output-header">Output:</div>
+                            <pre>${question.output}</pre>
+                        `;
+                        StateModule.completedQuestions.add(questionId);
+                        UIRenderer.updateProgress();
+                    }, 500);
+                }
+            },
+
+            checkExamAnswer() {
+                const answer = document.getElementById('examAnswer').value.trim();
+                const question = DataModule.getQuestionById(StateModule.currentExamQuestion + 1);
+                
+                if (!answer) {
+                    alert('Please write an answer first!');
+                    return;
+                }
+                
+                // Simple check - compare with expected output
+                const normalizedAnswer = answer.toLowerCase().replace(/\s+/g, ' ');
+                const normalizedExpected = question.output.toLowerCase().replace(/\s+/g, ' ');
+                const isCorrect = normalizedAnswer.includes(normalizedExpected.substring(0, 50)) || 
+                                 normalizedExpected.includes(normalizedAnswer.substring(0, 50));
+                
+                const questionId = StateModule.currentExamQuestion + 1;
+                StateModule.saveAnswer(questionId, answer);
+                
+                if (isCorrect) {
+                    StateModule.markQuestionCorrect(questionId);
+                    UIRenderer.showAnswerFeedback(true, answer, question.output);
+                } else {
+                    UIRenderer.showAnswerFeedback(false, answer, question.output);
+                }
+                
+                UIRenderer.updateScoreDisplay();
+                UIRenderer.updateProgress();
+            },
+
+            showCorrectAnswer() {
+                const question = DataModule.getQuestionById(StateModule.currentExamQuestion + 1);
+                UIRenderer.showCorrectAnswer(question.output);
+            },
+
+            startExamTimer() {
+                StateModule.timerInterval = setInterval(() => {
+                    StateModule.examTime--;
+                    UIRenderer.updateTimerDisplay();
+                    
+                    if (StateModule.examTime <= 0) {
+                        clearInterval(StateModule.timerInterval);
+                        this.endExam();
+                    }
+                }, 1000);
+            },
+
+            endExam() {
+                clearInterval(StateModule.timerInterval);
+                StateModule.timerInterval = null;
+                
+                const minutesTaken = Math.floor((60 * 60 - StateModule.examTime) / 60);
+                const secondsTaken = (60 * 60 - StateModule.examTime) % 60;
+                
+                document.getElementById('finalScoreText').textContent = `Your score: ${StateModule.examScore}/40`;
+                document.getElementById('examTimeText').textContent = `Time taken: ${minutesTaken}:${secondsTaken.toString().padStart(2, '0')}`;
+                UIRenderer.showModal('examEndModal');
+            }
+        };
+
+        // ===== INITIALIZE APPLICATION =====
+        document.addEventListener('DOMContentLoaded', () => {
+            AppController.init();
+        });
+    </script>
+</body>
+</html>
